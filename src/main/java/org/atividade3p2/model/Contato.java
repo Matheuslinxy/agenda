@@ -13,7 +13,7 @@ public class Contato {
         this.email = email;
     }
 
-    // Getters e Setters
+
     public int getId() {
         return id;
     }

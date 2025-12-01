@@ -9,43 +9,43 @@ import org.atividade3p2.model.Contato;
 
 public class AgendaController {
 
-    // Campo ID (somente leitura no FXML)
+
     @FXML private TextField campoId;
 
-    // Campos de texto
+
     @FXML private TextField campoNome;
     @FXML private TextField campoTelefone;
     @FXML private TextField campoEmail;
 
-    // Tabela
+
     @FXML private TableView<Contato> tabelaContatos;
     @FXML private TableColumn<Contato, Integer> colId;
     @FXML private TableColumn<Contato, String> colNome;
     @FXML private TableColumn<Contato, String> colTelefone;
     @FXML private TableColumn<Contato, String> colEmail;
 
-    // Botões
+
     @FXML private Button btnAdicionar;
     @FXML private Button btnEditar;
     @FXML private Button btnExcluir;
 
-    // Lista e DAO
+
     private ContatoDAO dao = new ContatoDAO();
     private ObservableList<Contato> lista = FXCollections.observableArrayList();
 
     @FXML
     public void initialize() {
-        // Ligação das colunas com o modelo Contato
+
         colId.setCellValueFactory(data -> new javafx.beans.property.SimpleIntegerProperty(data.getValue().getId()).asObject());
         colNome.setCellValueFactory(data -> new javafx.beans.property.SimpleStringProperty(data.getValue().getNome()));
         colTelefone.setCellValueFactory(data -> new javafx.beans.property.SimpleStringProperty(data.getValue().getTelefone()));
         colEmail.setCellValueFactory(data -> new javafx.beans.property.SimpleStringProperty(data.getValue().getEmail()));
 
-        // Carrega os dados
+
         lista.addAll(dao.listarContatos());
         tabelaContatos.setItems(lista);
 
-        // Preenche campos quando selecionar na tabela
+
         tabelaContatos.getSelectionModel().selectedItemProperty().addListener((obs, oldVal, newVal) -> {
             if (newVal != null) {
                 campoId.setText(String.valueOf(newVal.getId()));

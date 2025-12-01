@@ -11,7 +11,7 @@ public class ContatoDAO {
 
     private static final String ARQUIVO = "contatos.csv";
 
-    // Salvar contato no CSV
+
     public void salvarContato(Contato contato) {
         try (BufferedWriter writer = new BufferedWriter(new FileWriter(ARQUIVO, true))) {
             writer.write(contato.getId() + "," + contato.getNome() + "," +
@@ -22,7 +22,7 @@ public class ContatoDAO {
         }
     }
 
-    // Listar contatos (CORRIGIDO)
+
     public List<Contato> listarContatos() {
         List<Contato> contatos = new ArrayList<>();
 
@@ -31,12 +31,12 @@ public class ContatoDAO {
 
             for (String linha : linhas) {
 
-                // 🔥 IGNORA LINHAS VAZIAS
+
                 if (linha.trim().isEmpty()) continue;
 
                 String[] campos = linha.split(",");
 
-                // 🔥 IGNORA LINHAS INCOMPLETAS (evita erros)
+
                 if (campos.length < 4) continue;
 
                 int id = Integer.parseInt(campos[0]);
@@ -54,7 +54,7 @@ public class ContatoDAO {
         return contatos;
     }
 
-    // Atualizar contato por ID
+
     public void atualizarContato(Contato contatoAtualizado) {
         List<Contato> contatos = listarContatos();
         List<Contato> novosContatos = new ArrayList<>();
@@ -70,7 +70,7 @@ public class ContatoDAO {
         salvarListaCompleta(novosContatos);
     }
 
-    // Excluir contato
+
     public void excluirContato(int id) {
         List<Contato> contatos = listarContatos();
         List<Contato> novosContatos = new ArrayList<>();
@@ -84,7 +84,7 @@ public class ContatoDAO {
         salvarListaCompleta(novosContatos);
     }
 
-    // Reescrever o CSV inteiro
+
     private void salvarListaCompleta(List<Contato> contatos) {
         try (BufferedWriter writer = new BufferedWriter(new FileWriter(ARQUIVO))) {
             for (Contato c : contatos) {
@@ -97,7 +97,7 @@ public class ContatoDAO {
         }
     }
 
-    // Gerar ID automático
+
     public int gerarNovoId() {
         List<Contato> contatos = listarContatos();
         if (contatos.isEmpty()) return 1;
