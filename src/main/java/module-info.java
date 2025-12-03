@@ -1,8 +1,8 @@
 module org.atividade3p2 {
     requires javafx.controls;
     requires javafx.fxml;
-    requires java.sql;       // JDBC
-    requires org.postgresql.jdbc; // Driver do PostgreSQL
+    requires java.sql;       
+    requires org.postgresql.jdbc; 
 
     opens org.atividade3p2.ui to javafx.fxml;
     opens org.atividade3p2.model to javafx.base;
