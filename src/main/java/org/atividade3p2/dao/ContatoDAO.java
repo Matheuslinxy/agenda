@@ -2,106 +2,116 @@ package org.atividade3p2.dao;
 
 import org.atividade3p2.model.Contato;
 
-import java.io.*;
-import java.nio.file.*;
+import java.sql.*;
 import java.util.ArrayList;
 import java.util.List;
 
 public class ContatoDAO {
 
-    private static final String ARQUIVO = "contatos.csv";
+    private static final String URL = "jdbc:postgresql://localhost:5432/agenda";
+    private static final String USER = "postgres";
+    private static final String PASSWORD = "postgres"; // troque se for diferente
+
+    private Connection conectar() throws SQLException {
+        return DriverManager.getConnection(URL, USER, PASSWORD);
+    }
 
 
     public void salvarContato(Contato contato) {
-        try (BufferedWriter writer = new BufferedWriter(new FileWriter(ARQUIVO, true))) {
-            writer.write(contato.getId() + "," + contato.getNome() + "," +
-                    contato.getTelefone() + "," + contato.getEmail());
-            writer.newLine();
-        } catch (IOException e) {
+        String sql = "INSERT INTO contatos (id, nome, telefone, email) VALUES (?, ?, ?, ?)";
+
+        try (Connection conn = conectar();
+             PreparedStatement stmt = conn.prepareStatement(sql)) {
+
+            stmt.setInt(1, contato.getId());
+            stmt.setString(2, contato.getNome());
+            stmt.setString(3, contato.getTelefone());
+            stmt.setString(4, contato.getEmail());
+
+            stmt.executeUpdate();
+
+        } catch (SQLException e) {
             e.printStackTrace();
         }
     }
 
 
     public List<Contato> listarContatos() {
-        List<Contato> contatos = new ArrayList<>();
+        List<Contato> lista = new ArrayList<>();
+        String sql = "SELECT * FROM contatos ORDER BY id";
 
-        try {
-            List<String> linhas = Files.readAllLines(Paths.get(ARQUIVO));
+        try (Connection conn = conectar();
+             PreparedStatement stmt = conn.prepareStatement(sql);
+             ResultSet rs = stmt.executeQuery()) {
 
-            for (String linha : linhas) {
-
-
-                if (linha.trim().isEmpty()) continue;
-
-                String[] campos = linha.split(",");
-
-
-                if (campos.length < 4) continue;
-
-                int id = Integer.parseInt(campos[0]);
-                String nome = campos[1];
-                String telefone = campos[2];
-                String email = campos[3];
-
-                contatos.add(new Contato(id, nome, telefone, email));
+            while (rs.next()) {
+                Contato c = new Contato(
+                        rs.getInt("id"),
+                        rs.getString("nome"),
+                        rs.getString("telefone"),
+                        rs.getString("email")
+                );
+                lista.add(c);
             }
 
-        } catch (IOException e) {
-            System.out.println("Arquivo não encontrado, será criado ao salvar um contato.");
+        } catch (SQLException e) {
+            e.printStackTrace();
         }
 
-        return contatos;
+        return lista;
     }
 
 
-    public void atualizarContato(Contato contatoAtualizado) {
-        List<Contato> contatos = listarContatos();
-        List<Contato> novosContatos = new ArrayList<>();
+    public void atualizarContato(Contato contato) {
+        String sql = "UPDATE contatos SET nome=?, telefone=?, email=? WHERE id=?";
 
-        for (Contato c : contatos) {
-            if (c.getId() == contatoAtualizado.getId()) {
-                novosContatos.add(contatoAtualizado);
-            } else {
-                novosContatos.add(c);
-            }
+        try (Connection conn = conectar();
+             PreparedStatement stmt = conn.prepareStatement(sql)) {
+
+            stmt.setString(1, contato.getNome());
+            stmt.setString(2, contato.getTelefone());
+            stmt.setString(3, contato.getEmail());
+            stmt.setInt(4, contato.getId());
+
+            stmt.executeUpdate();
+
+        } catch (SQLException e) {
+            e.printStackTrace();
         }
-
-        salvarListaCompleta(novosContatos);
     }
 
 
     public void excluirContato(int id) {
-        List<Contato> contatos = listarContatos();
-        List<Contato> novosContatos = new ArrayList<>();
+        String sql = "DELETE FROM contatos WHERE id=?";
 
-        for (Contato c : contatos) {
-            if (c.getId() != id) {
-                novosContatos.add(c);
-            }
-        }
+        try (Connection conn = conectar();
+             PreparedStatement stmt = conn.prepareStatement(sql)) {
 
-        salvarListaCompleta(novosContatos);
-    }
+            stmt.setInt(1, id);
+            stmt.executeUpdate();
 
-
-    private void salvarListaCompleta(List<Contato> contatos) {
-        try (BufferedWriter writer = new BufferedWriter(new FileWriter(ARQUIVO))) {
-            for (Contato c : contatos) {
-                writer.write(c.getId() + "," + c.getNome() + "," +
-                        c.getTelefone() + "," + c.getEmail());
-                writer.newLine();
-            }
-        } catch (IOException e) {
+        } catch (SQLException e) {
             e.printStackTrace();
         }
     }
 
 
     public int gerarNovoId() {
-        List<Contato> contatos = listarContatos();
-        if (contatos.isEmpty()) return 1;
+        String sql = "SELECT MAX(id) AS maxid FROM contatos";
 
-        return contatos.get(contatos.size() - 1).getId() + 1;
+        try (Connection conn = conectar();
+             PreparedStatement stmt = conn.prepareStatement(sql);
+             ResultSet rs = stmt.executeQuery()) {
+
+            if (rs.next()) {
+                int maxId = rs.getInt("maxid");
+                return maxId + 1;
+            }
+
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
+
+        return 1; // se não tiver nenhum registro
     }
 }
